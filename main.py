@@ -49,6 +49,8 @@ async def fetch_new_token():
 @bot.event
 async def on_ready():
     print(f"✅ تم تسجيل الدخول كبوت: {bot.user}")
+    await bot.change_presence(activity=discord.Activity(
+        type=discord.ActivityType.watching, name="doggy.market"))
     channel = discord.utils.get(bot.get_all_channels(), name=CHANNEL_NAME)
     if channel:
         await channel.send("✅ البوت متصل الآن ويعمل بشكل جيد!")
@@ -69,23 +71,33 @@ async def start(ctx):
 
 @bot.command()
 async def info(ctx):
-    await ctx.send(
-        "🤖 أنا بوت مراقبة العملات الجديدة على موقع doggy.market!\nتابعني وراح أخبرك بأحدث العملات أول بأول 🔥"
-    )
+    embed = discord.Embed(
+        title="🤖 معلومات عن البوت",
+        description="أنا بوت مراقبة العملات الجديدة على موقع doggy.market!\nتابعني وراح أخبرك بأحدث العملات أول بأول 🔥",
+        color=discord.Color.blue())
+    embed.set_footer(text="Bot by Palette 🎨")
+    await ctx.send(embed=embed)
 
 
 @bot.command()
 async def helpme(ctx):
-    help_text = """
-🧾 **أوامر البوت المتوفرة:**
-• `!ping` — تأكد إن البوت شغّال
-• `!start` — تشغيل نظام المراقبة
-• `!info` — معلومات عن البوت
-• `!helpme` — عرض هذه الرسالة
-• `!check` — فحص العملات الجديدة الآن
-• `testnewtoken` — اختبار رسالة عملة جديدة
-"""
-    await ctx.send(help_text)
+    embed = discord.Embed(
+        title="🧾 أوامر البوت المتوفرة",
+        description="إليك قائمة بالأوامر التي يمكنك استخدامها:",
+        color=discord.Color.gold())
+    embed.add_field(name="!ping", value="تأكد إن البوت شغّال", inline=False)
+    embed.add_field(name="!start", value="تشغيل نظام المراقبة", inline=False)
+    embed.add_field(name="!info", value="معلومات عن البوت", inline=False)
+    embed.add_field(name="!helpme", value="عرض هذه الرسالة", inline=False)
+    embed.add_field(name="!check",
+                    value="فحص العملات الجديدة الآن",
+                    inline=False)
+    embed.add_field(name="!testnewtoken",
+                    value="اختبار رسالة عملة جديدة",
+                    inline=False)
+    embed.set_footer(text="Bot by Palette 🎨")
+
+    await ctx.send(embed=embed)
 
 
 @bot.command()
@@ -121,5 +133,6 @@ async def check(ctx):
         print(f"[Error] {e}")
 
 
-keep_alive()
-bot.run(TOKEN)
+if __name__ == "__main__":
+    keep_alive()
+    bot.run(TOKEN)
