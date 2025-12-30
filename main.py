@@ -16,6 +16,31 @@ bot = commands.Bot(command_prefix="!", intents=intents)
 
 last_seen_token = None
 
+def create_alert_embed(token_name):
+    """Creates a Discord Embed for new token alerts."""
+    embed = discord.Embed(
+        title="🚀 عملة جديدة ظهرت على DRC-20!",
+        description=f"ظهرت عملة جديدة الآن على شبكة Dogecoin.",
+        color=discord.Color.green()
+    )
+    embed.add_field(name="📛 الرمز", value=f"`{token_name}`", inline=True)
+    embed.add_field(name="🌐 الرابط", value=f"[اضغط هنا لعرض العملة](https://doggy.market/token/{token_name})", inline=False)
+    embed.set_thumbnail(url="https://doggy.market/img/doggy-logo.png") # Optional: Adding a relevant image if available or generic
+    embed.set_footer(text="Bot Monitor • DRC-20")
+    return embed
+
+def create_check_embed(token_name, mint_info, total_supply):
+    """Creates a Discord Embed for token check results."""
+    embed = discord.Embed(
+        title="🔍 نتيجة الفحص",
+        color=discord.Color.blue()
+    )
+    embed.add_field(name="📛 الإسم", value=f"`{token_name}`", inline=True)
+    embed.add_field(name="🔢 Mint", value=f"`{mint_info}`", inline=True)
+    embed.add_field(name="📦 الكمية", value=f"`{total_supply}`", inline=True)
+    embed.set_footer(text="Data from doggy.market")
+    return embed
+
 
 async def fetch_new_token():
     global last_seen_token
@@ -23,7 +48,9 @@ async def fetch_new_token():
 
     while not bot.is_closed():
         try:
-            response = requests.get("https://doggy.market/drc-20")
+            # Added User-Agent for better reliability
+            headers = {"User-Agent": "Mozilla/5.0"}
+            response = requests.get("https://doggy.market/drc-20", headers=headers)
             soup = BeautifulSoup(response.text, "html.parser")
 
             tokens = soup.select("a[href^='/token/']")
@@ -36,10 +63,7 @@ async def fetch_new_token():
                     channel = discord.utils.get(bot.get_all_channels(),
                                                 name=CHANNEL_NAME)
                     if channel:
-                        await channel.send(
-                            f"🚀 عملة جديدة ظهرت على DRC-20!\n"
-                            f"📛 الرمز: {latest_token}\n"
-                            f"🌐 https://doggy.market/token/{latest_token}")
+                        await channel.send(embed=create_alert_embed(latest_token))
         except Exception as e:
             print(f"❌ حدث خطأ أثناء قراءة الموقع: {e}")
 
@@ -69,35 +93,38 @@ async def start(ctx):
 
 @bot.command()
 async def info(ctx):
-    await ctx.send(
-        "🤖 أنا بوت مراقبة العملات الجديدة على موقع doggy.market!\nتابعني وراح أخبرك بأحدث العملات أول بأول 🔥"
+    embed = discord.Embed(
+        title="🤖 معلومات البوت",
+        description="أنا بوت مراقبة العملات الجديدة على موقع **doggy.market**!\nتابعني وراح أخبرك بأحدث العملات أول بأول 🔥",
+        color=discord.Color.gold()
     )
+    await ctx.send(embed=embed)
 
 
 @bot.command()
 async def helpme(ctx):
-    help_text = """
-🧾 **أوامر البوت المتوفرة:**
-• `!ping` — تأكد إن البوت شغّال
-• `!start` — تشغيل نظام المراقبة
-• `!info` — معلومات عن البوت
-• `!helpme` — عرض هذه الرسالة
-• `!check` — فحص العملات الجديدة الآن
-• `testnewtoken` — اختبار رسالة عملة جديدة
-"""
-    await ctx.send(help_text)
+    embed = discord.Embed(
+        title="🧾 أوامر البوت المتوفرة",
+        color=discord.Color.purple()
+    )
+    embed.add_field(name="!ping", value="تأكد إن البوت شغّال", inline=False)
+    embed.add_field(name="!start", value="تشغيل نظام المراقبة", inline=False)
+    embed.add_field(name="!info", value="معلومات عن البوت", inline=False)
+    embed.add_field(name="!helpme", value="عرض هذه الرسالة", inline=False)
+    embed.add_field(name="!check", value="فحص العملات الجديدة الآن", inline=False)
+    embed.add_field(name="!testnewtoken", value="اختبار رسالة عملة جديدة", inline=False)
+
+    await ctx.send(embed=embed)
 
 
 @bot.command()
 async def testnewtoken(ctx):
-    await ctx.send("🚀 عملة جديدة ظهرت على DRC-20!\n"
-                   "📛 الرمز: TEST123\n"
-                   "🌐 https://doggy.market/token/TEST123")
+    await ctx.send(embed=create_alert_embed("TEST1234"))
 
 
 @bot.command()
 async def check(ctx):
-    await ctx.send("🔍 جاري فحص العملات الجديدة على doggy.market ...")
+    msg = await ctx.send("🔍 جاري فحص العملات الجديدة على doggy.market ...")
     try:
         url = "https://doggy.market/drc-20"
         headers = {"User-Agent": "Mozilla/5.0"}
@@ -111,15 +138,14 @@ async def check(ctx):
             mint_info = cols[1].text.strip()
             total_supply = cols[2].text.strip()
 
-            await ctx.send(
-                f"🆕 تم العثور على عملة جديدة:\n🔸 الإسم: `{token_name}`\n🔢 Mint: `{mint_info}`\n📦 الكمية: `{total_supply}`"
-            )
+            await msg.edit(content="", embed=create_check_embed(token_name, mint_info, total_supply))
         else:
-            await ctx.send("❌ لم يتم العثور على أي عملة حالياً.")
+            await msg.edit(content="❌ لم يتم العثور على أي عملة حالياً.")
     except Exception as e:
-        await ctx.send("⚠️ حدث خطأ أثناء جلب البيانات.")
+        await msg.edit(content="⚠️ حدث خطأ أثناء جلب البيانات.")
         print(f"[Error] {e}")
 
 
-keep_alive()
-bot.run(TOKEN)
+if __name__ == "__main__":
+    keep_alive()
+    bot.run(TOKEN)
