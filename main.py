@@ -36,10 +36,17 @@ async def fetch_new_token():
                     channel = discord.utils.get(bot.get_all_channels(),
                                                 name=CHANNEL_NAME)
                     if channel:
-                        await channel.send(
-                            f"🚀 عملة جديدة ظهرت على DRC-20!\n"
-                            f"📛 الرمز: {latest_token}\n"
-                            f"🌐 https://doggy.market/token/{latest_token}")
+                        embed = discord.Embed(
+                            title="🚀 عملة جديدة ظهرت على DRC-20!",
+                            description="تم رصد عملة جديدة، سارع بالتحقق منها!",
+                            color=discord.Color.green(),
+                            url=f"https://doggy.market/token/{latest_token}"
+                        )
+                        embed.add_field(name="📛 الرمز", value=f"**{latest_token}**", inline=True)
+                        embed.add_field(name="🌐 الرابط", value=f"[اضغط هنا](https://doggy.market/token/{latest_token})", inline=True)
+                        embed.set_footer(text="Doggy Market Monitor")
+
+                        await channel.send(embed=embed)
         except Exception as e:
             print(f"❌ حدث خطأ أثناء قراءة الموقع: {e}")
 
@@ -90,9 +97,17 @@ async def helpme(ctx):
 
 @bot.command()
 async def testnewtoken(ctx):
-    await ctx.send("🚀 عملة جديدة ظهرت على DRC-20!\n"
-                   "📛 الرمز: TEST123\n"
-                   "🌐 https://doggy.market/token/TEST123")
+    embed = discord.Embed(
+        title="🚀 عملة جديدة ظهرت على DRC-20!",
+        description="تم رصد عملة جديدة، سارع بالتحقق منها!",
+        color=discord.Color.green(),
+        url="https://doggy.market/token/TEST123"
+    )
+    embed.add_field(name="📛 الرمز", value="**TEST123**", inline=True)
+    embed.add_field(name="🌐 الرابط", value="[اضغط هنا](https://doggy.market/token/TEST123)", inline=True)
+    embed.set_footer(text="Doggy Market Monitor")
+
+    await ctx.send(embed=embed)
 
 
 @bot.command()
@@ -111,9 +126,16 @@ async def check(ctx):
             mint_info = cols[1].text.strip()
             total_supply = cols[2].text.strip()
 
-            await ctx.send(
-                f"🆕 تم العثور على عملة جديدة:\n🔸 الإسم: `{token_name}`\n🔢 Mint: `{mint_info}`\n📦 الكمية: `{total_supply}`"
+            embed = discord.Embed(
+                title=f"🔎 نتيجة الفحص: {token_name}",
+                color=discord.Color.blue()
             )
+            embed.add_field(name="📛 الإسم", value=f"`{token_name}`", inline=True)
+            embed.add_field(name="🔢 Mint", value=f"`{mint_info}`", inline=True)
+            embed.add_field(name="📦 الكمية", value=f"`{total_supply}`", inline=False)
+            embed.set_footer(text="Doggy Market Monitor")
+
+            await ctx.send(embed=embed)
         else:
             await ctx.send("❌ لم يتم العثور على أي عملة حالياً.")
     except Exception as e:
