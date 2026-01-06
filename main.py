@@ -59,45 +59,80 @@ async def on_ready():
 
 @bot.command()
 async def ping(ctx):
-    await ctx.send("🏓 البوت شغّال تمام!")
+    embed = discord.Embed(
+        title="🏓 Pong!",
+        description="البوت شغّال تمام ويعمل بكفاءة!",
+        color=discord.Color.green()
+    )
+    await ctx.send(embed=embed)
 
 
 @bot.command()
 async def start(ctx):
-    await ctx.send("🚀 تم تشغيل نظام المراقبة للعملات!")
+    embed = discord.Embed(
+        title="🚀 تم التشغيل",
+        description="تم تشغيل نظام المراقبة للعملات بنجاح!",
+        color=discord.Color.green()
+    )
+    await ctx.send(embed=embed)
 
 
 @bot.command()
 async def info(ctx):
-    await ctx.send(
-        "🤖 أنا بوت مراقبة العملات الجديدة على موقع doggy.market!\nتابعني وراح أخبرك بأحدث العملات أول بأول 🔥"
+    embed = discord.Embed(
+        title="🤖 معلومات عن البوت",
+        description="أنا بوت مراقبة العملات الجديدة على موقع **doggy.market**! 🐶\n\nتابعني وراح أخبرك بأحدث العملات أول بأول 🔥",
+        color=discord.Color.blue()
     )
+    embed.add_field(name="المطور", value="Palette", inline=True)
+    embed.set_footer(text="نعمل من أجل مستقبل أفضل 🚀")
+    await ctx.send(embed=embed)
 
 
 @bot.command()
 async def helpme(ctx):
-    help_text = """
-🧾 **أوامر البوت المتوفرة:**
-• `!ping` — تأكد إن البوت شغّال
-• `!start` — تشغيل نظام المراقبة
-• `!info` — معلومات عن البوت
-• `!helpme` — عرض هذه الرسالة
-• `!check` — فحص العملات الجديدة الآن
-• `testnewtoken` — اختبار رسالة عملة جديدة
-"""
-    await ctx.send(help_text)
+    embed = discord.Embed(
+        title="🧾 قائمة الأوامر",
+        description="إليك قائمة بالأوامر التي يمكنك استخدامها:",
+        color=discord.Color.orange()
+    )
+
+    commands_list = [
+        ("!ping", "تأكد إن البوت شغّال"),
+        ("!start", "تشغيل نظام المراقبة"),
+        ("!info", "معلومات عن البوت"),
+        ("!helpme", "عرض هذه الرسالة"),
+        ("!check", "فحص العملات الجديدة الآن"),
+        ("!testnewtoken", "اختبار رسالة عملة جديدة")
+    ]
+
+    for command, desc in commands_list:
+        embed.add_field(name=command, value=desc, inline=False)
+
+    await ctx.send(embed=embed)
 
 
 @bot.command()
 async def testnewtoken(ctx):
-    await ctx.send("🚀 عملة جديدة ظهرت على DRC-20!\n"
-                   "📛 الرمز: TEST123\n"
-                   "🌐 https://doggy.market/token/TEST123")
+    embed = discord.Embed(
+        title="🚀 عملة جديدة ظهرت على DRC-20!",
+        description="تم رصد عملة جديدة للتو!",
+        color=discord.Color.green()
+    )
+    embed.add_field(name="📛 الرمز", value="TEST123", inline=True)
+    embed.add_field(name="🌐 الرابط", value="[اضغط هنا](https://doggy.market/token/TEST123)", inline=True)
+    embed.set_thumbnail(url="https://doggy.market/static/img/logo.png") # Hypothetical logo URL
+    await ctx.send(embed=embed)
 
 
 @bot.command()
 async def check(ctx):
-    await ctx.send("🔍 جاري فحص العملات الجديدة على doggy.market ...")
+    loading_embed = discord.Embed(
+        description="🔍 جاري فحص العملات الجديدة على doggy.market ...",
+        color=discord.Color.blue()
+    )
+    message = await ctx.send(embed=loading_embed)
+
     try:
         url = "https://doggy.market/drc-20"
         headers = {"User-Agent": "Mozilla/5.0"}
@@ -111,15 +146,34 @@ async def check(ctx):
             mint_info = cols[1].text.strip()
             total_supply = cols[2].text.strip()
 
-            await ctx.send(
-                f"🆕 تم العثور على عملة جديدة:\n🔸 الإسم: `{token_name}`\n🔢 Mint: `{mint_info}`\n📦 الكمية: `{total_supply}`"
+            embed = discord.Embed(
+                title="🆕 تم العثور على عملة جديدة",
+                color=discord.Color.green(),
+                url=f"https://doggy.market/token/{token_name}"
             )
+            embed.add_field(name="🔸 الإسم", value=f"`{token_name}`", inline=True)
+            embed.add_field(name="🔢 Mint", value=f"`{mint_info}`", inline=True)
+            embed.add_field(name="📦 الكمية", value=f"`{total_supply}`", inline=False)
+            embed.set_footer(text="Doggy Market Monitor")
+
+            await message.edit(embed=embed)
         else:
-            await ctx.send("❌ لم يتم العثور على أي عملة حالياً.")
+            error_embed = discord.Embed(
+                description="❌ لم يتم العثور على أي عملة حالياً.",
+                color=discord.Color.red()
+            )
+            await message.edit(embed=error_embed)
+
     except Exception as e:
-        await ctx.send("⚠️ حدث خطأ أثناء جلب البيانات.")
+        error_embed = discord.Embed(
+            title="⚠️ خطأ",
+            description="حدث خطأ أثناء جلب البيانات.",
+            color=discord.Color.red()
+        )
+        await message.edit(embed=error_embed)
         print(f"[Error] {e}")
 
 
-keep_alive()
-bot.run(TOKEN)
+if __name__ == "__main__":
+    keep_alive()
+    bot.run(TOKEN)
