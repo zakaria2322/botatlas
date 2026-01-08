@@ -111,15 +111,33 @@ async def check(ctx):
             mint_info = cols[1].text.strip()
             total_supply = cols[2].text.strip()
 
-            await ctx.send(
-                f"🆕 تم العثور على عملة جديدة:\n🔸 الإسم: `{token_name}`\n🔢 Mint: `{mint_info}`\n📦 الكمية: `{total_supply}`"
+            embed = discord.Embed(
+                title="🆕 تم العثور على عملة جديدة",
+                description=f"الرمز: `{token_name}`",
+                color=0x57F287  # Green
             )
+            embed.add_field(name="Mint", value=f"`{mint_info}`", inline=True)
+            embed.add_field(name="الكمية", value=f"`{total_supply}`", inline=True)
+            embed.add_field(name="رابط العملة", value=f"[doggy.market/token/{token_name}](https://doggy.market/token/{token_name})", inline=False)
+
+            await ctx.send(embed=embed)
         else:
-            await ctx.send("❌ لم يتم العثور على أي عملة حالياً.")
+            embed = discord.Embed(
+                title="❌ لم يتم العثور على أي عملة",
+                description="لا توجد عملات جديدة حالياً.",
+                color=0xED4245  # Red
+            )
+            await ctx.send(embed=embed)
     except Exception as e:
-        await ctx.send("⚠️ حدث خطأ أثناء جلب البيانات.")
+        embed = discord.Embed(
+            title="⚠️ خطأ",
+            description="حدث خطأ أثناء جلب البيانات.",
+            color=0xED4245  # Red
+        )
+        await ctx.send(embed=embed)
         print(f"[Error] {e}")
 
 
-keep_alive()
-bot.run(TOKEN)
+if __name__ == "__main__":
+    keep_alive()
+    bot.run(TOKEN)
