@@ -97,7 +97,8 @@ async def testnewtoken(ctx):
 
 @bot.command()
 async def check(ctx):
-    await ctx.send("🔍 جاري فحص العملات الجديدة على doggy.market ...")
+    # Send a loading message first
+    loading_msg = await ctx.send("🔍 جاري فحص العملات الجديدة على doggy.market ...")
     try:
         url = "https://doggy.market/drc-20"
         headers = {"User-Agent": "Mozilla/5.0"}
@@ -111,15 +112,26 @@ async def check(ctx):
             mint_info = cols[1].text.strip()
             total_supply = cols[2].text.strip()
 
-            await ctx.send(
-                f"🆕 تم العثور على عملة جديدة:\n🔸 الإسم: `{token_name}`\n🔢 Mint: `{mint_info}`\n📦 الكمية: `{total_supply}`"
-            )
+            # Create an Embed for the result
+            embed = discord.Embed(title="🆕 عملة جديدة تم العثور عليها!", color=0x57F287)
+            embed.add_field(name="🔸 الإسم", value=f"`{token_name}`", inline=True)
+            embed.add_field(name="🔢 Mint", value=f"`{mint_info}`", inline=True)
+            embed.add_field(name="📦 الكمية", value=f"`{total_supply}`", inline=True)
+            embed.set_footer(text="Doggy Market Checker")
+
+            # Edit the loading message with the embed
+            await loading_msg.edit(content=None, embed=embed)
         else:
-            await ctx.send("❌ لم يتم العثور على أي عملة حالياً.")
+            embed = discord.Embed(
+                description="❌ لم يتم العثور على أي عملة حالياً.", color=0xED4245
+            )
+            await loading_msg.edit(content=None, embed=embed)
     except Exception as e:
-        await ctx.send("⚠️ حدث خطأ أثناء جلب البيانات.")
+        embed = discord.Embed(description="⚠️ حدث خطأ أثناء جلب البيانات.", color=0xED4245)
+        await loading_msg.edit(content=None, embed=embed)
         print(f"[Error] {e}")
 
 
-keep_alive()
-bot.run(TOKEN)
+if __name__ == "__main__":
+    keep_alive()
+    bot.run(TOKEN)
