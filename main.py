@@ -3,6 +3,7 @@ import discord
 import asyncio
 import requests
 from bs4 import BeautifulSoup
+from urllib.parse import quote
 from discord.ext import commands
 from keep_alive import keep_alive
 
@@ -111,15 +112,34 @@ async def check(ctx):
             mint_info = cols[1].text.strip()
             total_supply = cols[2].text.strip()
 
-            await ctx.send(
-                f"🆕 تم العثور على عملة جديدة:\n🔸 الإسم: `{token_name}`\n🔢 Mint: `{mint_info}`\n📦 الكمية: `{total_supply}`"
+            safe_token_name = quote(token_name)
+            embed = discord.Embed(
+                title=f"🆕 أحدث عملة: {token_name}",
+                url=f"https://doggy.market/token/{safe_token_name}",
+                color=discord.Color.green()
             )
+            embed.add_field(name="🔢 Mint", value=f"`{mint_info}`", inline=True)
+            embed.add_field(name="📦 الكمية", value=f"`{total_supply}`", inline=True)
+            embed.set_footer(text="doggy.market")
+
+            await ctx.send(embed=embed)
         else:
-            await ctx.send("❌ لم يتم العثور على أي عملة حالياً.")
+            embed = discord.Embed(
+                title="❌ لم يتم العثور على أي عملة",
+                description="حاول مرة أخرى لاحقاً.",
+                color=discord.Color.red()
+            )
+            await ctx.send(embed=embed)
     except Exception as e:
-        await ctx.send("⚠️ حدث خطأ أثناء جلب البيانات.")
+        embed = discord.Embed(
+            title="⚠️ خطأ",
+            description="حدث خطأ أثناء جلب البيانات.",
+            color=discord.Color.red()
+        )
+        await ctx.send(embed=embed)
         print(f"[Error] {e}")
 
 
-keep_alive()
-bot.run(TOKEN)
+if __name__ == "__main__":
+    keep_alive()
+    bot.run(TOKEN)
