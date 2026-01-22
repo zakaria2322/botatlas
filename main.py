@@ -2,6 +2,7 @@ import os
 import discord
 import asyncio
 import requests
+import urllib.parse
 from bs4 import BeautifulSoup
 from discord.ext import commands
 from keep_alive import keep_alive
@@ -97,7 +98,13 @@ async def testnewtoken(ctx):
 
 @bot.command()
 async def check(ctx):
-    await ctx.send("🔍 جاري فحص العملات الجديدة على doggy.market ...")
+    loading_embed = discord.Embed(
+        title="🔍 جاري الفحص...",
+        description="يرجى الانتظار، يتم جلب البيانات من doggy.market.",
+        color=discord.Color.blue()
+    )
+    msg = await ctx.send(embed=loading_embed)
+
     try:
         url = "https://doggy.market/drc-20"
         headers = {"User-Agent": "Mozilla/5.0"}
@@ -111,15 +118,33 @@ async def check(ctx):
             mint_info = cols[1].text.strip()
             total_supply = cols[2].text.strip()
 
-            await ctx.send(
-                f"🆕 تم العثور على عملة جديدة:\n🔸 الإسم: `{token_name}`\n🔢 Mint: `{mint_info}`\n📦 الكمية: `{total_supply}`"
+            result_embed = discord.Embed(
+                title="🆕 تم العثور على عملة جديدة!",
+                color=discord.Color.green(),
+                url=f"https://doggy.market/token/{urllib.parse.quote(token_name)}"
             )
+            result_embed.add_field(name="📛 الإسم", value=f"`{token_name}`", inline=True)
+            result_embed.add_field(name="🔢 Mint", value=f"`{mint_info}`", inline=True)
+            result_embed.add_field(name="📦 الكمية", value=f"`{total_supply}`", inline=False)
+
+            await msg.edit(embed=result_embed)
         else:
-            await ctx.send("❌ لم يتم العثور على أي عملة حالياً.")
+            error_embed = discord.Embed(
+                title="❌ لم يتم العثور على أي عملة",
+                description="لم نتمكن من العثور على عملات جديدة حالياً.",
+                color=discord.Color.red()
+            )
+            await msg.edit(embed=error_embed)
     except Exception as e:
-        await ctx.send("⚠️ حدث خطأ أثناء جلب البيانات.")
+        error_embed = discord.Embed(
+            title="⚠️ حدث خطأ",
+            description="حدث خطأ أثناء جلب البيانات. يرجى المحاولة لاحقاً.",
+            color=discord.Color.red()
+        )
+        await msg.edit(embed=error_embed)
         print(f"[Error] {e}")
 
 
-keep_alive()
-bot.run(TOKEN)
+if __name__ == "__main__":
+    keep_alive()
+    bot.run(TOKEN)
