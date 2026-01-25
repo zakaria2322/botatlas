@@ -97,7 +97,11 @@ async def testnewtoken(ctx):
 
 @bot.command()
 async def check(ctx):
-    await ctx.send("🔍 جاري فحص العملات الجديدة على doggy.market ...")
+    embed = discord.Embed(
+        title="🔍 جاري الفحص",
+        description="جاري فحص العملات الجديدة على doggy.market...",
+        color=discord.Color.blue())
+    msg = await ctx.send(embed=embed)
     try:
         url = "https://doggy.market/drc-20"
         headers = {"User-Agent": "Mozilla/5.0"}
@@ -111,15 +115,35 @@ async def check(ctx):
             mint_info = cols[1].text.strip()
             total_supply = cols[2].text.strip()
 
-            await ctx.send(
-                f"🆕 تم العثور على عملة جديدة:\n🔸 الإسم: `{token_name}`\n🔢 Mint: `{mint_info}`\n📦 الكمية: `{total_supply}`"
-            )
+            new_embed = discord.Embed(
+                title="🆕 تم العثور على عملة جديدة",
+                color=discord.Color.green(),
+                url=f"https://doggy.market/token/{token_name}")
+            new_embed.add_field(name="الإسم",
+                                value=f"`{token_name}`",
+                                inline=True)
+            new_embed.add_field(name="Mint",
+                                value=f"`{mint_info}`",
+                                inline=True)
+            new_embed.add_field(name="الكمية",
+                                value=f"`{total_supply}`",
+                                inline=True)
+
+            await msg.edit(embed=new_embed)
         else:
-            await ctx.send("❌ لم يتم العثور على أي عملة حالياً.")
+            error_embed = discord.Embed(
+                title="❌ لم يتم العثور",
+                description="لم يتم العثور على أي عملة حالياً.",
+                color=discord.Color.red())
+            await msg.edit(embed=error_embed)
     except Exception as e:
-        await ctx.send("⚠️ حدث خطأ أثناء جلب البيانات.")
+        error_embed = discord.Embed(title="⚠️ خطأ",
+                                    description="حدث خطأ أثناء جلب البيانات.",
+                                    color=discord.Color.red())
+        await msg.edit(embed=error_embed)
         print(f"[Error] {e}")
 
 
-keep_alive()
-bot.run(TOKEN)
+if __name__ == "__main__":
+    keep_alive()
+    bot.run(TOKEN)
