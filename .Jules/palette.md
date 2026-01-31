@@ -1,0 +1,3 @@
+## 2024-05-23 - Visual Feedback with Embeds
+**Learning:** Users perceive bots as more professional and accessible when they use structured Discord Embeds instead of plain text. Specifically, using color-coded Embeds (Blue for loading, Green for success, Red for error) provides immediate visual cues about the operation's status. The "Loading..." message that gets edited into the final result is a critical interaction pattern that keeps the chat clean and assures the user the bot is processing.
+**Action:** Default to `discord.Embed` for any structured data output or notifications in Discord bots. Always implement a "Loading" state for network-bound commands and use `msg.edit()` to display the final result.
